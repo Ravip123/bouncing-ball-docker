@@ -4,82 +4,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bouncing Ball Challenge</title>
+
+  <title>BounceArena | Neon Arcade</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <header class="game-header">
+  <div class="page-glow glow-one"></div>
+  <div class="page-glow glow-two"></div>
+
+  <header class="topbar">
     <div class="brand">
-      <span class="brand-icon">●</span>
-      <h1>BOUNCE<span>ARENA</span></h1>
+      <div class="brand-mark">B</div>
+      <div class="brand-name">
+        <h1>BOUNCE<span>ARENA</span></h1>
+        <small>NEON ARCADE EXPERIENCE</small>
+      </div>
     </div>
 
-    <div class="game-stats">
-      <div class="stat">
-        <small>SCORE</small>
-        <strong id="score">0</strong>
-      </div>
-      <div class="stat">
-        <small>BEST</small>
-        <strong id="best-score">0</strong>
-      </div>
-      <div class="stat">
-        <small>LIVES</small>
-        <strong id="lives">3</strong>
-      </div>
+    <div class="online-status">
+      <span class="status-dot"></span>
+      ARCADE MODE
     </div>
   </header>
 
-  <main class="game-container">
+  <main class="main-container">
 
-    <div class="game-info">
-      <div>
-        <h2>Collect. Dodge. Survive.</h2>
-        <p>Collect stars and avoid the obstacles!</p>
-      </div>
+    <section class="hero">
+      <div class="hero-tag">✦ THE ULTIMATE SURVIVAL CHALLENGE</div>
 
-      <div class="level-display">
-        LEVEL <span id="level">1</span>
-      </div>
-    </div>
+      <h2>
+        ENTER THE
+        <span>ARENA</span>
+      </h2>
 
-    <div class="canvas-wrapper">
-      <canvas id="gameCanvas"></canvas>
+      <p>
+        Collect energy. Dodge danger. Beat your high score.
+      </p>
+    </section>
 
-      <div id="game-overlay" class="game-overlay">
-        <div class="overlay-content">
-          <div class="game-logo">●</div>
-          <h2 id="overlay-title">READY TO BOUNCE?</h2>
-          <p id="overlay-message">
-            Collect stars and avoid red obstacles.
-          </p>
-          <button id="start-btn">START GAME</button>
+    <!-- GAME HUD -->
+
+    <section class="game-hud">
+
+      <div class="hud-card score-card">
+        <div class="hud-icon">✦</div>
+        <div>
+          <small>SCORE</small>
+          <strong id="score">0</strong>
         </div>
       </div>
-    </div>
 
-    <div class="game-controls">
-      <p>MOVE: <strong>W A S D / ARROW KEYS</strong></p>
-      <p>PAUSE: <strong>SPACE</strong></p>
-      <button id="reset-btn">RESTART</button>
-    </div>
-
-    <!-- Mobile touch controls -->
-    <div class="touch-controls">
-      <button class="touch-btn" data-key="arrowup">▲</button>
-
-      <div class="touch-middle">
-        <button class="touch-btn" data-key="arrowleft">◀</button>
-        <button class="touch-btn" data-key="arrowdown">▼</button>
-        <button class="touch-btn" data-key="arrowright">▶</button>
+      <div class="hud-card best-card">
+        <div class="hud-icon">♛</div>
+        <div>
+          <small>BEST SCORE</small>
+          <strong id="best-score">0</strong>
+        </div>
       </div>
 
-      <button id="touch-pause">PAUSE</button>
-    </div>
+      <div class="hud-card lives-card">
+        <div class="hud-icon">♥</div>
+        <div>
+          <small>LIVES</small>
+          <strong id="lives">3</strong>
+        </div>
+      </div>
+
+      <div class="hud-card level-card">
+        <div class="hud-icon">⚡</div>
+        <div>
+          <small>LEVEL</small>
+          <strong id="level">1</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- GAME AREA -->
+
+    <section class="arena-section">
+
+      <div class="arena-heading">
+        <div>
+          <span class="live-indicator"></span>
+          <span class="arena-label">LIVE ARENA</span>
+        </div>
+
+        <div class="level-badge">
+          LEVEL <span id="arena-level">1</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+
+        <div class="arena-corner corner-tl"></div>
+        <div class="arena-corner corner-tr"></div>
+        <div class="arena-corner corner-bl"></div>
+        <div class="arena-corner corner-br"></div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- START / PAUSE / GAME OVER -->
+
+        <div id="game-overlay" class="game-overlay">
+
+          <div class="overlay-content">
+
+            <div class="overlay-symbol">◉</div>
+
+            <div class="overlay-tag">BOUNCEARENA CHALLENGE</div>
+
+            <h2 id="overlay-title">READY TO PLAY?</h2>
+
+            <p id="overlay-message">
+              Collect the glowing stars and survive the obstacles.
+            </p>
+
+            <button id="start-btn">
+              <span>▶</span> START GAME
+            </button>
+
+            <div class="overlay-hint">
+              PREPARE YOURSELF · GOOD LUCK
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- DESKTOP CONTROLS -->
+
+      <div class="game-controls">
+
+        <div class="control-info">
+          <span class="control-label">MOVEMENT</span>
+          <div class="key-group">
+            <kbd>W</kbd>
+            <kbd>A</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd>
+          </div>
+          <span class="or-text">OR</span>
+          <div class="key-group">
+            <kbd>↑</kbd>
+            <kbd>←</kbd>
+            <kbd>↓</kbd>
+            <kbd>→</kbd>
+          </div>
+        </div>
+
+        <div class="control-info pause-info">
+          <span class="control-label">PAUSE</span>
+          <kbd class="space-key">SPACE</kbd>
+        </div>
+
+        <button id="reset-btn">
+          ↻ RESTART
+        </button>
+
+      </div>
+
+      <!-- MOBILE CONTROLS -->
+
+      <div class="touch-controls">
+
+        <div class="touch-label">TOUCH TO MOVE</div>
+
+        <button class="touch-btn" data-key="arrowup">▲</button>
+
+        <div class="touch-middle">
+          <button class="touch-btn" data-key="arrowleft">◀</button>
+          <button class="touch-btn" data-key="arrowdown">▼</button>
+          <button class="touch-btn" data-key="arrowright">▶</button>
+        </div>
+
+        <button id="touch-pause">Ⅱ PAUSE</button>
+
+      </div>
+
+    </section>
+
+    <!-- GAME INSTRUCTIONS -->
+
+    <section class="instructions">
+
+      <div class="instruction-item">
+        <span class="instruction-icon star-icon">✦</span>
+        <div>
+          <strong>COLLECT STARS</strong>
+          <small>Earn 10 points per star</small>
+        </div>
+      </div>
+
+      <div class="instruction-item">
+        <span class="instruction-icon danger-icon">■</span>
+        <div>
+          <strong>AVOID OBSTACLES</strong>
+          <small>Each collision costs one life</small>
+        </div>
+      </div>
+
+      <div class="instruction-item">
+        <span class="instruction-icon level-icon">⚡</span>
+        <div>
+          <strong>LEVEL UP</strong>
+          <small>Difficulty increases every 100 points</small>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <span>BOUNCEARENA © 2026</span>
+      <span>BUILT FOR THE LOVE OF GAMING</span>
+    </footer>
 
   </main>
 
   <script src="script.js"></script>
+
 </body>
 </html>

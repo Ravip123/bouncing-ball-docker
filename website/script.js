@@ -163,6 +163,8 @@ function updateUI() {
   livesDisplay.textContent = lives;
   levelDisplay.textContent = level;
   bestDisplay.textContent = bestScore;
+
+  document.getElementById("arena-level").textContent = level;
 }
 
 // Start a new game
