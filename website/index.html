@@ -20,12 +20,10 @@
         <small>SCORE</small>
         <strong id="score">0</strong>
       </div>
-
       <div class="stat">
         <small>BEST</small>
         <strong id="best-score">0</strong>
       </div>
-
       <div class="stat">
         <small>LIVES</small>
         <strong id="lives">3</strong>
@@ -65,6 +63,19 @@
       <p>MOVE: <strong>W A S D / ARROW KEYS</strong></p>
       <p>PAUSE: <strong>SPACE</strong></p>
       <button id="reset-btn">RESTART</button>
+    </div>
+
+    <!-- Mobile touch controls -->
+    <div class="touch-controls">
+      <button class="touch-btn" data-key="arrowup">▲</button>
+
+      <div class="touch-middle">
+        <button class="touch-btn" data-key="arrowleft">◀</button>
+        <button class="touch-btn" data-key="arrowdown">▼</button>
+        <button class="touch-btn" data-key="arrowright">▶</button>
+      </div>
+
+      <button id="touch-pause">PAUSE</button>
     </div>
 
   </main>

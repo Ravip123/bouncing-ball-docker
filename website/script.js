@@ -13,6 +13,9 @@ const overlayMessage = document.getElementById("overlay-message");
 const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
 
+const touchButtons = document.querySelectorAll(".touch-btn");
+const touchPauseBtn = document.getElementById("touch-pause");
+
 let width = 0;
 let height = 0;
 
@@ -81,15 +84,43 @@ window.addEventListener("keyup", (event) => {
   keys[event.key.toLowerCase()] = false;
 });
 
+// Clear controls when window loses focus
 window.addEventListener("blur", () => {
-  for (const key in keys) {
-    keys[key] = false;
-  }
+  clearKeys();
 
   if (gameRunning) {
     pauseGame();
   }
 });
+
+function clearKeys() {
+  for (const key in keys) {
+    keys[key] = false;
+  }
+}
+
+// Mobile touch controls
+touchButtons.forEach((button) => {
+  const key = button.dataset.key;
+
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+
+    button.setPointerCapture(event.pointerId);
+    keys[key] = true;
+  });
+
+  function releaseKey() {
+    keys[key] = false;
+  }
+
+  button.addEventListener("pointerup", releaseKey);
+  button.addEventListener("pointercancel", releaseKey);
+  button.addEventListener("lostpointercapture", releaseKey);
+});
+
+// Mobile pause button
+touchPauseBtn.addEventListener("click", togglePause);
 
 // Random number helper
 function random(min, max) {
@@ -140,6 +171,8 @@ function startGame() {
   lives = 3;
   level = 1;
 
+  clearKeys();
+
   ball.x = width / 2;
   ball.y = height / 2;
   ball.invulnerable = 0;
@@ -152,6 +185,7 @@ function startGame() {
   updateUI();
 
   overlay.style.display = "none";
+  startBtn.textContent = "START GAME";
 }
 
 startBtn.addEventListener("click", startGame);
@@ -161,6 +195,7 @@ function pauseGame() {
   if (!gameRunning) return;
 
   gameRunning = false;
+  clearKeys();
 
   overlayTitle.textContent = "GAME PAUSED";
   overlayMessage.textContent = "Take a break. Ready to continue?";
@@ -175,21 +210,21 @@ function togglePause() {
 
   if (gameRunning) {
     pauseGame();
-  } else if (score >= 0 && overlayTitle.textContent === "GAME PAUSED") {
+  } else if (overlayTitle.textContent === "GAME PAUSED") {
     gameRunning = true;
     overlay.style.display = "none";
   }
 }
 
 // Restart button
-resetBtn.addEventListener("click", () => {
-  startGame();
-});
+resetBtn.addEventListener("click", startGame);
 
 // End game
 function endGame() {
   gameRunning = false;
   gameOver = true;
+
+  clearKeys();
 
   if (score > bestScore) {
     bestScore = score;

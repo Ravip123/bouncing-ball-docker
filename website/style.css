@@ -195,11 +195,67 @@ body {
   font-size: 12px;
 }
 
-@media (max-width: 600px) {
-  body {
-    padding: 12px;
+/* Mobile touch controls */
+
+.touch-controls {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  touch-action: none;
+}
+
+.touch-middle {
+  display: flex;
+  gap: 15px;
+}
+
+.touch-btn,
+#touch-pause {
+  width: 65px;
+  height: 60px;
+  border: 1px solid #38bdf8;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #38bdf8;
+  font-size: 25px;
+  font-weight: bold;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active {
+  background: #0284c7;
+  color: white;
+}
+
+#touch-pause {
+  width: 110px;
+  height: 42px;
+  font-size: 13px;
+  background: #22c55e;
+  color: #022c22;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .touch-controls {
+    display: flex;
   }
 
+  .canvas-wrapper {
+    height: min(450px, 55vh);
+    min-height: 300px;
+  }
+
+  body {
+    padding: 12px;
+    padding-bottom: 25px;
+  }
+}
+
+@media (max-width: 600px) {
   .game-header {
     align-items: flex-start;
   }
@@ -212,10 +268,6 @@ body {
     flex: 1;
     min-width: 0;
     padding: 8px;
-  }
-
-  .canvas-wrapper {
-    height: 450px;
   }
 
   .game-info h2 {
