@@ -1,20 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bouncing Ball</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bouncing Ball Challenge</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="ui">
-    <h1>Bouncing Ball</h1>
-    <button id="reset-btn">Reset</button>
-  </div>
 
-  <canvas id="gameCanvas"></canvas>
+  <header class="game-header">
+    <div class="brand">
+      <span class="brand-icon">●</span>
+      <h1>BOUNCE<span>ARENA</span></h1>
+    </div>
+
+    <div class="game-stats">
+      <div class="stat">
+        <small>SCORE</small>
+        <strong id="score">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>BEST</small>
+        <strong id="best-score">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>LIVES</small>
+        <strong id="lives">3</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-container">
+
+    <div class="game-info">
+      <div>
+        <h2>Collect. Dodge. Survive.</h2>
+        <p>Collect stars and avoid the obstacles!</p>
+      </div>
+
+      <div class="level-display">
+        LEVEL <span id="level">1</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="game-overlay" class="game-overlay">
+        <div class="overlay-content">
+          <div class="game-logo">●</div>
+          <h2 id="overlay-title">READY TO BOUNCE?</h2>
+          <p id="overlay-message">
+            Collect stars and avoid red obstacles.
+          </p>
+          <button id="start-btn">START GAME</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-controls">
+      <p>MOVE: <strong>W A S D / ARROW KEYS</strong></p>
+      <p>PAUSE: <strong>SPACE</strong></p>
+      <button id="reset-btn">RESTART</button>
+    </div>
+
+  </main>
 
   <script src="script.js"></script>
 </body>
 </html>
-

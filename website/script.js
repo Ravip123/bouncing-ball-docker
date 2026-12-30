@@ -1,73 +1,460 @@
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+const scoreDisplay = document.getElementById("score");
+const bestDisplay = document.getElementById("best-score");
+const livesDisplay = document.getElementById("lives");
+const levelDisplay = document.getElementById("level");
+
+const overlay = document.getElementById("game-overlay");
+const overlayTitle = document.getElementById("overlay-title");
+const overlayMessage = document.getElementById("overlay-message");
+const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
 
-// Resize canvas to always fill window
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
+let width = 0;
+let height = 0;
 
-// Ball properties
-let ball = {
-  x: canvas.width / 2,
-  y: canvas.height / 2,
-  vx: 5,
-  vy: 4,
-  radius: 25,
-  color: "#f97316"
+let score = 0;
+let lives = 3;
+let level = 1;
+
+let gameRunning = false;
+let gameOver = false;
+
+let bestScore = Number(localStorage.getItem("bounceBest")) || 0;
+
+bestDisplay.textContent = bestScore;
+
+const keys = {};
+
+const ball = {
+  x: 0,
+  y: 0,
+  radius: 13,
+  speed: 4,
+  color: "#f97316",
+  invulnerable: 0
 };
 
-function resetBall() {
-  ball.x = canvas.width / 2;
-  ball.y = canvas.height / 2;
-  ball.vx = (Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 3);
-  ball.vy = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 3);
-}
-resetBtn.addEventListener("click", resetBall);
+let stars = [];
+let obstacles = [];
 
-// Click anywhere to give ball a random new direction
-canvas.addEventListener("click", () => {
-  resetBall();
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+
+  width = rect.width;
+  height = rect.height;
+
+  canvas.width = width;
+  canvas.height = height;
+
+  if (!gameRunning) {
+    ball.x = width / 2;
+    ball.y = height / 2;
+  }
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+// Keyboard controls
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+
+  if (
+    ["arrowup", "arrowdown", "arrowleft", "arrowright", " "]
+    .includes(key)
+  ) {
+    event.preventDefault();
+  }
+
+  keys[key] = true;
+
+  if (key === " " && !event.repeat) {
+    togglePause();
+  }
 });
 
-// Main loop
-function draw() {
-  // Clear
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+window.addEventListener("keyup", (event) => {
+  keys[event.key.toLowerCase()] = false;
+});
 
-  // Move ball
-  ball.x += ball.vx;
-  ball.y += ball.vy;
-
-  // Collision with walls (bounce)
-  if (ball.x + ball.radius > canvas.width) {
-    ball.x = canvas.width - ball.radius;
-    ball.vx *= -1;
-  } else if (ball.x - ball.radius < 0) {
-    ball.x = ball.radius;
-    ball.vx *= -1;
+window.addEventListener("blur", () => {
+  for (const key in keys) {
+    keys[key] = false;
   }
 
-  if (ball.y + ball.radius > canvas.height) {
-    ball.y = canvas.height - ball.radius;
-    ball.vy *= -1;
-  } else if (ball.y - ball.radius < 0) {
-    ball.y = ball.radius;
-    ball.vy *= -1;
+  if (gameRunning) {
+    pauseGame();
   }
+});
 
-  // Draw ball
-  ctx.beginPath();
-  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-  ctx.fillStyle = ball.color;
-  ctx.fill();
-  ctx.closePath();
-
-  requestAnimationFrame(draw);
+// Random number helper
+function random(min, max) {
+  return Math.random() * (max - min) + min;
 }
 
-requestAnimationFrame(draw);
+// Create stars
+function createStars() {
+  stars = [];
 
+  for (let i = 0; i < 5; i++) {
+    stars.push({
+      x: random(35, width - 35),
+      y: random(35, height - 35),
+      radius: 9,
+      collected: false
+    });
+  }
+}
+
+// Create moving obstacles
+function createObstacles() {
+  obstacles = [];
+
+  for (let i = 0; i < level + 1; i++) {
+    obstacles.push({
+      x: random(50, width - 80),
+      y: random(50, height - 80),
+      width: 35,
+      height: 35,
+      vx: random(1.2, 2) * (Math.random() > 0.5 ? 1 : -1),
+      vy: random(1.2, 2) * (Math.random() > 0.5 ? 1 : -1)
+    });
+  }
+}
+
+// Update game information
+function updateUI() {
+  scoreDisplay.textContent = score;
+  livesDisplay.textContent = lives;
+  levelDisplay.textContent = level;
+  bestDisplay.textContent = bestScore;
+}
+
+// Start a new game
+function startGame() {
+  score = 0;
+  lives = 3;
+  level = 1;
+
+  ball.x = width / 2;
+  ball.y = height / 2;
+  ball.invulnerable = 0;
+
+  gameOver = false;
+  gameRunning = true;
+
+  createStars();
+  createObstacles();
+  updateUI();
+
+  overlay.style.display = "none";
+}
+
+startBtn.addEventListener("click", startGame);
+
+// Pause game
+function pauseGame() {
+  if (!gameRunning) return;
+
+  gameRunning = false;
+
+  overlayTitle.textContent = "GAME PAUSED";
+  overlayMessage.textContent = "Take a break. Ready to continue?";
+  startBtn.textContent = "RESUME";
+
+  overlay.style.display = "flex";
+}
+
+// Resume or pause
+function togglePause() {
+  if (gameOver) return;
+
+  if (gameRunning) {
+    pauseGame();
+  } else if (score >= 0 && overlayTitle.textContent === "GAME PAUSED") {
+    gameRunning = true;
+    overlay.style.display = "none";
+  }
+}
+
+// Restart button
+resetBtn.addEventListener("click", () => {
+  startGame();
+});
+
+// End game
+function endGame() {
+  gameRunning = false;
+  gameOver = true;
+
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem("bounceBest", bestScore);
+  }
+
+  updateUI();
+
+  overlayTitle.textContent = "GAME OVER!";
+  overlayMessage.textContent = `Your score: ${score} | Best: ${bestScore}`;
+
+  startBtn.textContent = "PLAY AGAIN";
+  overlay.style.display = "flex";
+}
+
+// Collision detection
+function checkCollision(a, b) {
+  const closestX = Math.max(
+    b.x,
+    Math.min(a.x, b.x + b.width)
+  );
+
+  const closestY = Math.max(
+    b.y,
+    Math.min(a.y, b.y + b.height)
+  );
+
+  const dx = a.x - closestX;
+  const dy = a.y - closestY;
+
+  return dx * dx + dy * dy < a.radius * a.radius;
+}
+
+// Ball movement
+function moveBall() {
+  let dx = 0;
+  let dy = 0;
+
+  if (keys["arrowleft"] || keys["a"]) dx--;
+  if (keys["arrowright"] || keys["d"]) dx++;
+  if (keys["arrowup"] || keys["w"]) dy--;
+  if (keys["arrowdown"] || keys["s"]) dy++;
+
+  // Normalize diagonal movement
+  if (dx !== 0 && dy !== 0) {
+    dx *= 0.7071;
+    dy *= 0.7071;
+  }
+
+  ball.x += dx * ball.speed;
+  ball.y += dy * ball.speed;
+
+  // Keep ball inside the game area
+  ball.x = Math.max(
+    ball.radius,
+    Math.min(width - ball.radius, ball.x)
+  );
+
+  ball.y = Math.max(
+    ball.radius,
+    Math.min(height - ball.radius, ball.y)
+  );
+
+  if (ball.invulnerable > 0) {
+    ball.invulnerable--;
+  }
+}
+
+// Move obstacles
+function moveObstacles() {
+  obstacles.forEach(obstacle => {
+    obstacle.x += obstacle.vx;
+    obstacle.y += obstacle.vy;
+
+    if (
+      obstacle.x <= 0 ||
+      obstacle.x + obstacle.width >= width
+    ) {
+      obstacle.vx *= -1;
+    }
+
+    if (
+      obstacle.y <= 0 ||
+      obstacle.y + obstacle.height >= height
+    ) {
+      obstacle.vy *= -1;
+    }
+
+    if (
+      ball.invulnerable === 0 &&
+      checkCollision(ball, obstacle)
+    ) {
+      lives--;
+      ball.invulnerable = 90;
+
+      updateUI();
+
+      if (lives <= 0) {
+        endGame();
+        return;
+      }
+    }
+  });
+}
+
+// Collect stars
+function collectStars() {
+  stars.forEach(star => {
+    if (star.collected) return;
+
+    const dx = ball.x - star.x;
+    const dy = ball.y - star.y;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < ball.radius + star.radius) {
+      star.collected = true;
+      score += 10;
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("bounceBest", bestScore);
+      }
+
+      // Increase difficulty every 100 points
+      const newLevel = Math.floor(score / 100) + 1;
+
+      if (newLevel > level) {
+        level = newLevel;
+
+        createObstacles();
+
+        obstacles.forEach(obstacle => {
+          obstacle.vx *= 1.15;
+          obstacle.vy *= 1.15;
+        });
+      }
+
+      updateUI();
+    }
+  });
+
+  // Refill stars when all are collected
+  if (stars.every(star => star.collected)) {
+    createStars();
+  }
+}
+
+// Draw ball
+function drawBall() {
+  if (
+    ball.invulnerable > 0 &&
+    Math.floor(ball.invulnerable / 6) % 2 === 0
+  ) {
+    return;
+  }
+
+  ctx.beginPath();
+
+  ctx.arc(
+    ball.x,
+    ball.y,
+    ball.radius,
+    0,
+    Math.PI * 2
+  );
+
+  ctx.fillStyle = ball.color;
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = ball.color;
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.closePath();
+}
+
+// Draw stars
+function drawStars() {
+  stars.forEach(star => {
+    if (star.collected) return;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      star.x,
+      star.y,
+      star.radius,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = "#facc15";
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = "#facc15";
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.closePath();
+  });
+}
+
+// Draw obstacles
+function drawObstacles() {
+  obstacles.forEach(obstacle => {
+    ctx.fillStyle = "#ef4444";
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#ef4444";
+
+    ctx.fillRect(
+      obstacle.x,
+      obstacle.y,
+      obstacle.width,
+      obstacle.height
+    );
+
+    ctx.shadowBlur = 0;
+  });
+}
+
+// Background grid
+function drawGrid() {
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+}
+
+// Main game loop
+function gameLoop() {
+  ctx.clearRect(0, 0, width, height);
+
+  drawGrid();
+
+  if (gameRunning) {
+    moveBall();
+    moveObstacles();
+    collectStars();
+  }
+
+  drawStars();
+  drawObstacles();
+  drawBall();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Initial screen
+ball.x = width / 2;
+ball.y = height / 2;
+
+createStars();
+createObstacles();
+
+updateUI();
+
+gameLoop();

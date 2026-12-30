@@ -1,19 +1,44 @@
-# Bouncing Ball Game - Docker DevOps Project
+# BounceArena – Interactive Arcade Game | Docker & Nginx
 
 ## Project Overview
-A simple browser-based bouncing ball game deployed
-using Docker and Nginx.
+
+BounceArena is a browser-based arcade game built using HTML, CSS, JavaScript, and HTML5 Canvas. Players control a bouncing ball, collect stars, avoid obstacles, and try to achieve the highest score.
+
+The application is containerized using Docker and served through Nginx Alpine.
+
+## Game Features
+
+- Interactive ball movement using WASD or arrow keys.
+- Collect stars to increase your score.
+- Avoid obstacles to protect your lives.
+- Increasing difficulty across levels.
+- Pause and resume gameplay using Space.
+- Score, lives, and level tracking.
+- High-score persistence using browser localStorage.
+- Responsive game interface.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| Arrow Keys / WASD | Move |
+| Space | Pause / Resume |
+| Start Game | Begin gameplay |
+| Restart | Restart game |
 
 ## Technologies Used
-- HTML
-- CSS
+
+- HTML5
+- CSS3
 - JavaScript
+- HTML5 Canvas
 - Docker
 - Nginx Alpine
-- Docker Hub
 - Linux
 
 ## Project Structure
+
+```text
 bouncing-ball-docker/
 ├── website/
 │   ├── index.html
@@ -22,22 +47,49 @@ bouncing-ball-docker/
 │   └── images/
 ├── Dockerfile
 ├── .dockerignore
-└── .gitignore
+├── .gitignore
+└── README.md
+```
 
-## Docker Image
-ravip8446/bouncing-ball:v1
+## Docker Setup
 
-## Build Image
-docker build -t bouncing-ball:v1 .
+### Build Docker Image
 
-## Run Container
-docker run -d --name bouncing-ball -p 8000:80 bouncing-ball:v1
+```bash
+docker build -t bouncing-ball:v2 .
+```
 
-## Access Application
+### Run Container
+
+```bash
+docker run -d --name bouncing-ball -p 8000:80 bouncing-ball:v2
+```
+
+### Access Application
+
+Open:
+
+```text
 http://localhost:8000
+```
 
-## Pull Image
+### Pull Existing Docker Image
+
+```bash
 docker pull ravip8446/bouncing-ball:v1
+```
+
+## Docker Concepts Demonstrated
+
+- Docker image creation
+- Container deployment
+- Port mapping
+- Nginx web server configuration
+- Static website hosting
+- Container lifecycle management
 
 ## Maintainer
+
 Ravi Paikine
+
+GitHub: [Ravip123](https://github.com/Ravip123)
