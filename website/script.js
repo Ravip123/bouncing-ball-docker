@@ -16,6 +16,75 @@ const resetBtn = document.getElementById("reset-btn");
 const touchButtons = document.querySelectorAll(".touch-btn");
 const touchPauseBtn = document.getElementById("touch-pause");
 
+
+// Sound engine
+let soundEnabled = true;
+let audioCtx = null;
+
+// Create sound toggle button
+const soundToggleBtn = document.createElement("button");
+soundToggleBtn.className = "sound-toggle";
+soundToggleBtn.textContent = "🔊 SOUND ON";
+
+document.querySelector(".game-controls").appendChild(soundToggleBtn);
+
+// Update button appearance
+function updateSoundButton() {
+  soundToggleBtn.textContent = soundEnabled
+    ? "🔊 SOUND ON"
+    : "🔇 SOUND OFF";
+}
+
+// Toggle sound
+soundToggleBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+
+  if (soundEnabled && audioCtx) {
+    audioCtx.resume();
+  }
+
+  updateSoundButton();
+});
+
+function playSound(frequency, duration, type = "sine") {
+  if (!soundEnabled) return;
+
+  if (!audioCtx) {
+    audioCtx = new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+  }
+
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+
+  const oscillator = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    audioCtx.currentTime
+  );
+
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioCtx.currentTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime + duration);
+}
+
+
+
+
+
 let width = 0;
 let height = 0;
 
@@ -169,6 +238,9 @@ function updateUI() {
 
 // Start a new game
 function startGame() {
+     if (audioCtx && audioCtx.state === "suspended") {
+     audioCtx.resume();
+}
   score = 0;
   lives = 3;
   level = 1;
@@ -223,6 +295,7 @@ resetBtn.addEventListener("click", startGame);
 
 // End game
 function endGame() {
+  playSound(200, 0.6, "sawtooth");
   gameRunning = false;
   gameOver = true;
 
@@ -321,6 +394,7 @@ function moveObstacles() {
     ) {
       lives--;
       ball.invulnerable = 90;
+      playSound(150, 0.25, "sawtooth");
 
       updateUI();
 
@@ -345,6 +419,7 @@ function collectStars() {
     if (distance < ball.radius + star.radius) {
       star.collected = true;
       score += 10;
+      playSound(880, 0.15, "sine");
 
       if (score > bestScore) {
         bestScore = score;
@@ -356,6 +431,7 @@ function collectStars() {
 
       if (newLevel > level) {
         level = newLevel;
+	playSound(1100, 0.4, "triangle");
 
         createObstacles();
 
